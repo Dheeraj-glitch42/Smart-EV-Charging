@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Admin · Voltgrid</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<link href="css/style.css" rel="stylesheet">
+</head>
+<body>
+
+<header class="topbar">
+  <div class="topbar-inner">
+    <a class="brand" href="index.html">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <rect x="3" y="3" width="18" height="18" rx="4" stroke="#F5A800" stroke-width="1.6"/>
+        <circle cx="9" cy="9" r="1.3" fill="#F5A800"/>
+        <circle cx="15" cy="9" r="1.3" fill="#F5A800"/>
+        <path d="M13 13.5L9.5 18L12 16L11 20.5L15.5 14.5L13 15.5L13 13.5Z" fill="#F5A800"/>
+      </svg>
+      Voltgrid
+    </a>
+    <div class="nav-auth" id="navAuthArea"></div>
+  </div>
+</header>
+
+<div class="app-shell">
+
+  <aside class="sidebar">
+    <div class="sidebar-section-label">Admin</div>
+    <a class="sidebar-link active" href="#overview">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg>
+      Overview
+    </a>
+    <a class="sidebar-link" href="#pending">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/></svg>
+      Pending approvals
+    </a>
+    <a class="sidebar-link" href="#stationsMapPanel">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 21s-7-6.1-7-11a7 7 0 0 1 14 0c0 4.9-7 11-7 11z"/><circle cx="12" cy="10" r="2.4"/></svg>
+      Stations map
+    </a>
+    <a class="sidebar-link" href="#usersSection">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="9" cy="8" r="3.2"/><path d="M2.5 20c0-3.5 3-6 6.5-6s6.5 2.5 6.5 6"/><circle cx="17.5" cy="8.5" r="2.5"/><path d="M15.5 14.2c2.7.3 5 2.4 5 5.8"/></svg>
+      Users
+    </a>
+    <a class="sidebar-link" href="#bookingsSection">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>
+      Bookings
+    </a>
+    <div class="sidebar-footer">
+      <a class="sidebar-link" href="index.html">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4M10 17l5-5-5-5M15 12H3"/></svg>
+        View public site
+      </a>
+    </div>
+  </aside>
+
+  <main class="app-main">
+
+    <div class="panel-header" id="overview">
+      <div>
+        <h4>Admin overview</h4>
+        <p class="text-muted">Network-wide status, approvals and account management.</p>
+      </div>
+    </div>
+
+    <div id="alertBox" class="alert alert-danger d-none"></div>
+
+    <!-- Stat cards -->
+    <div class="stat-grid">
+      <div class="stat-card">
+        <div class="icon-chip icon-chip-blue">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="9" cy="8" r="3.2"/><path d="M2.5 20c0-3.5 3-6 6.5-6s6.5 2.5 6.5 6"/><circle cx="17.5" cy="8.5" r="2.5"/><path d="M15.5 14.2c2.7.3 5 2.4 5 5.8"/></svg>
+        </div>
+        <div class="stat-body">
+          <div class="stat-value" id="statUsers">–</div>
+          <div class="stat-label">Total users</div>
+          <div class="stat-delta" id="statUsersDelta"></div>
+        </div>
+      </div>
+      <div class="stat-card">
+        <div class="icon-chip icon-chip-green">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 21s-7-6.1-7-11a7 7 0 0 1 14 0c0 4.9-7 11-7 11z"/><circle cx="12" cy="10" r="2.4"/></svg>
+        </div>
+        <div class="stat-body">
+          <div class="stat-value" id="statStations">–</div>
+          <div class="stat-label">Total stations</div>
+          <div class="stat-delta" id="statStationsDelta"></div>
+        </div>
+      </div>
+      <div class="stat-card">
+        <div class="icon-chip icon-chip-violet">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M13 2 4 14h6l-1 8 9-12h-6l1-8z"/></svg>
+        </div>
+        <div class="stat-body">
+          <div class="stat-value" id="statChargers">–</div>
+          <div class="stat-label">Total chargers</div>
+          <div class="stat-delta" id="statChargersDelta"></div>
+        </div>
+      </div>
+      <div class="stat-card">
+        <div class="icon-chip icon-chip-amber">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>
+        </div>
+        <div class="stat-body">
+          <div class="stat-value" id="statBookings">–</div>
+          <div class="stat-label">Total bookings</div>
+          <div class="stat-delta" id="statBookingsDelta"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="row g-4">
+      <div class="col-lg-7">
+        <div class="panel" id="stationsMapPanel">
+          <div class="d-flex justify-content-between align-items-center mb-3">
+            <h6 class="mb-0">Charging stations map</h6>
+            <div style="font-size: var(--fs-xs);">
+              <span class="legend-dot" style="background:#12805C;"></span>Approved
+              <span class="legend-dot ms-3" style="background:#F5A800;"></span>Pending
+              <span class="legend-dot ms-3" style="background:#D6304A;"></span>Rejected
+            </div>
+          </div>
+          <div id="map" style="height: 340px;"></div>
+        </div>
+
+        <div class="panel mt-4" id="pending">
+          <div class="panel-header">
+            <div>
+              <h6 class="mb-1">Pending approvals</h6>
+              <p class="text-muted mb-0">Stations waiting for review before they go live.</p>
+            </div>
+          </div>
+          <table>
+            <thead>
+              <tr><th>Name</th><th>Address</th><th>Owner</th><th>Coordinates</th><th></th></tr>
+            </thead>
+            <tbody id="pendingTable">
+              <tr><td colspan="5" class="text-muted">Loading…</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="col-lg-5">
+        <div class="panel">
+          <div class="d-flex justify-content-between align-items-center mb-3">
+            <h6 class="mb-0">Recent activity</h6>
+            <button class="btn btn-outline btn-sm" type="button" onclick="loadStats()">Refresh</button>
+          </div>
+          <div id="activityFeed" class="d-flex flex-column gap-3">
+            <p class="text-muted mb-0">Loading…</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Users management -->
+    <div class="panel mt-4" id="usersSection">
+      <div class="panel-header">
+        <div>
+          <h6 class="mb-1">Users</h6>
+          <p class="text-muted mb-0">Every registered account on the network.</p>
+        </div>
+      </div>
+      <div id="usersAlert" class="alert alert-danger d-none"></div>
+      <table>
+        <thead>
+          <tr><th>Name</th><th>Email</th><th>Role</th><th>Status</th><th></th></tr>
+        </thead>
+        <tbody id="usersTable">
+          <tr><td colspan="5" class="text-muted">Loading…</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- All bookings -->
+    <div class="panel mt-4" id="bookingsSection">
+      <div class="panel-header">
+        <div>
+          <h6 class="mb-1">All bookings</h6>
+          <p class="text-muted mb-0">Every reservation across the whole network.</p>
+        </div>
+        <button class="btn btn-outline btn-sm" type="button" onclick="loadAllBookings()">Refresh</button>
+      </div>
+      <div id="bookingsAlert" class="alert alert-danger d-none"></div>
+      <table>
+        <thead>
+          <tr><th>#</th><th>Station</th><th>User</th><th>Start</th><th>Status</th></tr>
+        </thead>
+        <tbody id="bookingsTable">
+          <tr><td colspan="5" class="text-muted">Loading…</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+  </main>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="js/api.js"></script>
+<script src="js/admin-dashboard.js"></script>
+</body>
+</html>

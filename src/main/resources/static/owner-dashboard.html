@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Owner Dashboard · Voltgrid</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<link href="css/style.css" rel="stylesheet">
+</head>
+<body>
+
+<header class="topbar">
+  <div class="topbar-inner">
+    <a class="brand" href="index.html">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <rect x="3" y="3" width="18" height="18" rx="4" stroke="#F5A800" stroke-width="1.6"/>
+        <circle cx="9" cy="9" r="1.3" fill="#F5A800"/>
+        <circle cx="15" cy="9" r="1.3" fill="#F5A800"/>
+        <path d="M13 13.5L9.5 18L12 16L11 20.5L15.5 14.5L13 15.5L13 13.5Z" fill="#F5A800"/>
+      </svg>
+      Voltgrid
+    </a>
+    <div class="nav-auth" id="navAuthArea"></div>
+  </div>
+</header>
+
+<div class="app-shell">
+
+  <aside class="sidebar">
+    <div class="sidebar-section-label">Station owner</div>
+    <a class="sidebar-link active" href="#stationsHeader">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 21s-7-6.1-7-11a7 7 0 0 1 14 0c0 4.9-7 11-7 11z"/><circle cx="12" cy="10" r="2.4"/></svg>
+      My stations
+    </a>
+    <a class="sidebar-link" href="#bookingsPanel">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>
+      Bookings
+    </a>
+    <div class="sidebar-footer">
+      <a class="sidebar-link" href="index.html">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4M10 17l5-5-5-5M15 12H3"/></svg>
+        View public site
+      </a>
+    </div>
+  </aside>
+
+  <main class="app-main">
+
+    <div class="panel-header" id="stationsHeader">
+      <div>
+        <h4>My stations</h4>
+        <p class="text-muted">Manage your charging stations, chargers and bookings.</p>
+      </div>
+      <button class="btn btn-primary btn-sm" id="toggleNewStation" type="button">+ New station</button>
+    </div>
+
+    <!-- Stat cards -->
+    <div class="stat-grid">
+      <div class="stat-card">
+        <div class="icon-chip icon-chip-green">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 21s-7-6.1-7-11a7 7 0 0 1 14 0c0 4.9-7 11-7 11z"/><circle cx="12" cy="10" r="2.4"/></svg>
+        </div>
+        <div class="stat-body">
+          <div class="stat-value" id="statStations">–</div>
+          <div class="stat-label">Total stations</div>
+        </div>
+      </div>
+      <div class="stat-card">
+        <div class="icon-chip icon-chip-violet">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M13 2 4 14h6l-1 8 9-12h-6l1-8z"/></svg>
+        </div>
+        <div class="stat-body">
+          <div class="stat-value" id="statChargers">–</div>
+          <div class="stat-label">Total chargers</div>
+        </div>
+      </div>
+      <div class="stat-card">
+        <div class="icon-chip icon-chip-amber">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>
+        </div>
+        <div class="stat-body">
+          <div class="stat-value" id="statBookings">–</div>
+          <div class="stat-label">Total bookings</div>
+        </div>
+      </div>
+      <div class="stat-card">
+        <div class="icon-chip icon-chip-blue">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/></svg>
+        </div>
+        <div class="stat-body">
+          <div class="stat-value" id="statPending">–</div>
+          <div class="stat-label">Pending approval</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- New station panel -->
+    <div class="panel d-none" id="newStationPanel">
+      <h6 class="mb-3">Register a new station</h6>
+      <p class="text-muted mb-3" style="font-size: var(--fs-sm);">Click the map (or search an address) to set the exact location. New stations start <strong>pending</strong> until an admin approves them — you can add chargers to it as soon as it's created.</p>
+      <div id="createAlert" class="alert alert-danger d-none"></div>
+
+      <div class="row g-2 mb-2">
+        <div class="col-md-9 field mb-0">
+          <label for="addressSearch">Search an address to jump the map there</label>
+          <input id="addressSearch" placeholder="e.g. Hazratganj, Lucknow">
+        </div>
+        <div class="col-md-3 d-flex align-items-end">
+          <button type="button" id="addressSearchBtn" class="btn btn-outline w-100">Find</button>
+        </div>
+      </div>
+
+      <div id="pickerMap" class="map-mini"></div>
+
+      <form id="createStationForm" class="row g-3">
+        <div class="col-md-6 field mb-0">
+          <label for="stName">Station name</label>
+          <input id="stName" required>
+        </div>
+        <div class="col-md-6 field mb-0">
+          <label for="stAddress">Address</label>
+          <input id="stAddress" required>
+        </div>
+        <div class="col-md-3 field mb-0">
+          <label for="stLat">Latitude</label>
+          <input type="number" step="any" id="stLat" required readonly>
+        </div>
+        <div class="col-md-3 field mb-0">
+          <label for="stLng">Longitude</label>
+          <input type="number" step="any" id="stLng" required readonly>
+        </div>
+        <div class="col-md-6 d-flex align-items-end">
+          <button type="submit" class="btn btn-dark w-100">Submit for approval</button>
+        </div>
+      </form>
+    </div>
+
+    <div id="listAlert" class="alert alert-danger d-none"></div>
+    <div id="stationsContainer" class="d-flex flex-column gap-3"></div>
+
+    <!-- Bookings -->
+    <div class="panel mt-5" id="bookingsPanel">
+      <div class="panel-header">
+        <div>
+          <h5 class="mb-1">Bookings on your stations</h5>
+          <p class="text-muted mb-0">Confirm, complete or cancel charging reservations.</p>
+        </div>
+        <button class="btn btn-outline btn-sm" type="button" onclick="loadOwnerBookings()">Refresh</button>
+      </div>
+      <div id="bookingsAlert" class="alert alert-danger d-none"></div>
+      <table>
+        <thead>
+          <tr><th>Station</th><th>Connector</th><th>User</th><th>Start</th><th>End</th><th>Status</th><th></th></tr>
+        </thead>
+        <tbody id="ownerBookingsTable">
+          <tr><td colspan="7" class="text-muted">Loading…</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+  </main>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="js/api.js"></script>
+<script src="js/owner-dashboard.js"></script>
+</body>
+</html>
